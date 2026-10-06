@@ -6,8 +6,12 @@ Reconstructed from the build sessions. All code written from scratch; no code fr
 ## [Unreleased]
 ### Known issues
 - Official reMarkable cloud not working: auth and upload use different hosts than `my.remarkable.com`. Only rmfakecloud is confirmed.
-- Name and icon use the "reMarkable" trademark; rename required before any public or Chrome Web Store release.
+- Name uses the "reMarkable" trademark; rename required before any public or Chrome Web Store release.
 
+## [2.0.5] - 2026-10-06
+### Changed
+- Renamed from "reMarkable Cloud Sender" to "Print to reMarkable".
+- New icon: e-ink tablet with a printer, light artwork readable on light and dark toolbars. Replaces the blank black square shipped since 2.0.0.
 ## [2.0.4] - 2026-06-03
 ### Fixed
 - PDF filename: taken from the active tab title instead of the print job's vendor ticket, which Chrome does not reliably fill. Files no longer arrive on the tablet named "document".

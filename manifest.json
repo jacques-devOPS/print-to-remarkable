@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "reMarkable Cloud Sender",
-  "version": "2.0.4",
+  "name": "Print to reMarkable",
+  "version": "2.0.5",
   "description": "Send web pages to your reMarkable tablet — works with rmfakecloud or the official cloud.",
   "permissions": [
     "storage",
