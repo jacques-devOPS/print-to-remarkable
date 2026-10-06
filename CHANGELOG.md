@@ -1,0 +1,47 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
+Reconstructed from the build sessions. All code written from scratch; no code from the official "Read on reMarkable" extension.
+
+## [Unreleased]
+### Known issues
+- Official reMarkable cloud not working: auth and upload use different hosts than `my.remarkable.com`. Only rmfakecloud is confirmed.
+- Name and icon use the "reMarkable" trademark; rename required before any public or Chrome Web Store release.
+
+## [2.0.4] - 2026-06-03
+### Fixed
+- PDF filename: taken from the active tab title instead of the print job's vendor ticket, which Chrome does not reliably fill. Files no longer arrive on the tablet named "document".
+- Icons were JPEG files with a `.png` extension; Chrome rejected them and showed the generic puzzle piece. Re-encoded as real PNG.
+### Note
+- 2.0.4 was delivered with `manifest.json` still at 2.0.3. The version was corrected in the repository on 2026-10-06; the previous `v2.0.3` tag pointed at this code and was removed.
+
+## [2.0.3] - 2026-05-12, rebuilt 2026-05-24
+### Fixed
+- Unicode titles: `rM-Meta` header encoded with `btoa(unescape(encodeURIComponent(...)))`. Re-applied after the 2.0.1 revert proved unnecessary; the real breakage was fixed in 2.0.2.
+### Changed (2026-05-24 rebuild)
+- Rebuilt from scratch after the 2.0.3 package was lost.
+- Virtual printer registered as `rmCloudPrint`.
+- Profiles and tokens kept in `chrome.storage.local` (never roam); preferences in `chrome.storage.sync`.
+- Tokens never logged or shown in error messages.
+
+## [2.0.2] - 2026-05-12
+### Fixed
+- PDF printer: data read from `job.document`, not `job.document.data`; the nested path produced corrupt PDFs.
+- `includeImages` default back to `false`; failed image encoding corrupted whole EPUBs.
+
+## [2.0.1] - 2026-05-12
+### Changed
+- Versions renumbered: 1.0.0 -> 2.0.0, 1.0.1 -> 2.0.1, to match the second-build folder naming.
+### Fixed (later shown unnecessary)
+- Unicode `btoa` change reverted on suspicion of breaking uploads.
+
+## [2.0.0] - 2026-05-12 (released as 1.0.0)
+### Added
+- Chrome/Brave Manifest V3 extension: send the current page to a reMarkable through rmfakecloud or a configurable server.
+- Send as ePub: Mozilla Readability extraction, ePub 2.0 packaged by a built-in ZIP writer (CRC32, STORE).
+- Send as PDF: virtual printer via `chrome.printerProvider`; Ctrl+P, pick the printer, Chrome renders and the extension uploads.
+- Multiple profiles (server + account), switchable from the popup; pairing through the server's `/connect` one-time code.
+- Settings page: profiles, send behaviour, ePub options (page URL, images), PDF printing; popup ePub/PDF toggle.
+- `test-print.html` for first-time printer setup.
+### Fixed
+- Server test used GET; rmfakecloud requires POST.
