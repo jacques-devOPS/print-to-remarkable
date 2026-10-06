@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>reMarkable Cloud Sender — Settings</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#18181b;--ink2:#52525b;--ink3:#a1a1aa;
+  --paper:#fafafa;--surface:#f4f4f5;--line:#e4e4e7;
+  --ok:#16a34a;--err:#dc2626;--accent:#2563eb;
+  --r:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --ink:#f4f4f5;--ink2:#a1a1aa;--ink3:#71717a;
+  --paper:#18181b;--surface:#27272a;--line:#3f3f46;
+}}
+body{background:var(--paper);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:20px;font-weight:600;margin-bottom:2px}
+.tagline{font-size:13px;color:var(--ink3);margin-bottom:28px}
+.sec{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;margin-top:28px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.profile-card{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.profile-card.is-active{background:var(--surface)}
+.profile-avatar{width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--ink3)}
+.profile-info{flex:1;min-width:0}
+.profile-name{font-size:13px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-url{font-size:11px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-status{font-size:11px;margin-top:1px}
+.profile-status.connected{color:var(--ok)}
+.profile-status.disconnected{color:var(--err)}
+.profile-actions{display:flex;gap:4px;flex-shrink:0}
+.btn-sm{font-size:11px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.btn-sm:hover{color:var(--ink);border-color:var(--ink3)}
+.btn-sm.danger:hover{color:var(--err);border-color:var(--err)}
+/* Add profile form */
+.add-form{border:1px dashed var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px;display:none}
+.add-form.open{display:block}
+.field{margin-bottom:8px}
+label{display:block;font-size:11px;font-weight:500;color:var(--ink3);margin-bottom:3px}
+input[type=text]{
+  width:100%;padding:7px 9px;font-size:13px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--paper);color:var(--ink);outline:none;
+}
+input[type=text]:focus{border-color:var(--accent)}
+.server-test{font-size:11px;margin-top:4px;min-height:16px}
+.server-test.ok{color:var(--ok)}
+.server-test.fail{color:var(--err)}
+.form-actions{display:flex;gap:6px;margin-top:10px}
+.btn{padding:7px 14px;font-size:13px;font-weight:500;border-radius:var(--r);border:none;cursor:pointer}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:none;color:var(--ink2);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-link{background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;padding:0}
+/* Connect flow */
+.connect-steps{font-size:12px;color:var(--ink2);margin-bottom:10px;line-height:1.6;display:none}
+.connect-steps.open{display:block}
+.connect-steps ol{padding-left:16px}
+/* Toggle row */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:13px}
+.toggle-desc{font-size:11px;color:var(--ink3)}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;background:var(--line);border-radius:10px;cursor:pointer;transition:background .2s}
+.toggle input:checked + .slider{background:var(--ok)}
+.slider::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle input:checked + .slider::before{transform:translateX(16px)}
+/* PDF section */
+.info-box{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:10px;padding:10px;background:var(--surface);border-radius:var(--r)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>reMarkable Cloud Sender</h1>
+  <div class="tagline">v2.0.3 — settings</div>
+
+  <!-- Profiles -->
+  <div class="sec">Profiles</div>
+  <div id="profile-list"></div>
+
+  <!-- Connect flow (shown when connecting a profile) -->
+  <div class="connect-steps" id="connect-steps">
+    <ol>
+      <li>Click <strong>Open connect page</strong> — a new tab will open on your server.</li>
+      <li>Generate a one-time code on that page.</li>
+      <li>Paste it below and click <strong>Pair</strong>.</li>
+    </ol>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input type="text" id="code-input" placeholder="One-time code" style="flex:1">
+      <button class="btn btn-primary" id="btn-pair">Pair</button>
+    </div>
+    <div id="pair-status" style="font-size:11px;margin-top:6px;min-height:14px"></div>
+  </div>
+
+  <button class="btn-link" id="btn-show-add">+ Add profile</button>
+  <div class="add-form" id="add-form">
+    <div class="field">
+      <label for="inp-name">Profile name</label>
+      <input type="text" id="inp-name" placeholder="Home lab">
+    </div>
+    <div class="field">
+      <label for="inp-url">Server URL</label>
+      <input type="text" id="inp-url" placeholder="https://rm.djakku.net">
+      <div class="server-test" id="server-test"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="btn-add-save">Add</button>
+      <button class="btn btn-ghost" id="btn-add-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Send behaviour -->
+  <div class="sec">Send behaviour</div>
+  <div class="toggle-row">
+    <div>
+      <div class="toggle-label">Send as PDF</div>
+      <div class="toggle-desc">Opens Ctrl+P dialog — use rmCloudPrint as destination</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="pref-pdf">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- ePub options -->
+  <div class="sec">ePub options</div>
+  <div class="toggle-row">
+    <div>
+      <div class="toggle-label">Include page URL</div>
+      <div class="toggle-desc">Adds source URL at top of document</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="pref-url">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-row">
+    <div>
+      <div class="toggle-label">Include images</div>
+      <div class="toggle-desc">Embeds images via Canvas. Off by default — broken images corrupt the ePub</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="pref-images">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- PDF printing -->
+  <div class="sec">PDF printing</div>
+  <div class="info-box">
+    The extension registers a virtual printer called <strong>rmCloudPrint</strong>.<br>
+    Select it in the Ctrl+P dialog to upload directly to your reMarkable.<br>
+    The print dialog always appears — this is a Chrome limitation.
+  </div>
+  <button class="btn btn-ghost" id="btn-test-print">Open test print dialog ↗</button>
+</div>
+
+<script src="options.js"></script>
+</body>
+</html>

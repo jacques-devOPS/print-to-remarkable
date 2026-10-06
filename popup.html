@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>reMarkable Cloud Sender</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#18181b;--ink2:#52525b;--ink3:#a1a1aa;
+  --paper:#fafafa;--surface:#f4f4f5;--line:#e4e4e7;
+  --ok:#16a34a;--err:#dc2626;--accent:#2563eb;
+  --r:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --ink:#f4f4f5;--ink2:#a1a1aa;--ink3:#71717a;
+  --paper:#18181b;--surface:#27272a;--line:#3f3f46;
+}}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif;font-size:13px;line-height:1.5;
+  width:300px;min-height:80px;
+}
+.hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px 8px;border-bottom:1px solid var(--line);
+}
+.hd-title{font-size:13px;font-weight:600;letter-spacing:.01em}
+.hd-sub{font-size:11px;color:var(--ink3)}
+.btn-icon{background:none;border:none;cursor:pointer;padding:4px;
+  color:var(--ink3);font-size:15px;line-height:1;border-radius:4px;}
+.btn-icon:hover{color:var(--ink);background:var(--surface)}
+.bd{display:none;padding:12px}
+.bd.active{display:block}
+/* Profile bar */
+.pbar{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);
+  cursor:pointer;position:relative;margin-bottom:10px;
+}
+.pbar:hover{background:var(--surface)}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot.ok{background:var(--ok)}
+.dot.off{background:var(--err)}
+#pbar-name{font-size:12px;font-weight:500;flex:1;
+  color:var(--ink);           /* explicit — must be ink not ink2 in dark mode */
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pbar-chevron{font-size:10px;color:var(--ink3)}
+/* Dropdown */
+.dropdown{
+  display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:100;overflow:hidden;
+}
+.dropdown.open{display:block}
+.dd-item{padding:7px 10px;font-size:12px;cursor:pointer;
+  display:flex;align-items:center;gap:6px;}
+.dd-item:hover{background:var(--surface)}
+.dd-item.active{font-weight:600}
+/* Mode toggle */
+.mode-row{display:flex;gap:6px;margin-bottom:10px}
+.mode-btn{flex:1;padding:5px;font-size:11px;font-weight:500;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);color:var(--ink2);cursor:pointer;text-align:center;}
+.mode-btn.active{border-color:var(--accent);color:var(--accent);background:var(--paper)}
+/* Page title */
+.page-title{
+  font-size:12px;color:var(--ink2);margin-bottom:10px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* Buttons */
+.btn{
+  width:100%;padding:8px;font-size:13px;font-weight:500;
+  background:var(--ink);color:var(--paper);
+  border:none;border-radius:var(--r);cursor:pointer;
+  margin-bottom:6px;
+}
+.btn:hover{opacity:.85}
+.btn:last-child{margin-bottom:0}
+.btn-ghost{
+  background:none;color:var(--ink2);border:1px solid var(--line);
+}
+.btn-ghost:hover{background:var(--surface);opacity:1}
+/* Footer */
+.ft{padding:8px 12px;border-top:1px solid var(--line)}
+.ft-url{font-size:10px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Status views */
+.status-wrap{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 0;font-size:13px;
+}
+.spinner{
+  width:16px;height:16px;border:2px solid var(--line);
+  border-top-color:var(--ink);border-radius:50%;
+  animation:spin .7s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ic{font-size:18px;flex-shrink:0}
+.err-msg{font-size:12px;color:var(--err);margin-bottom:10px;line-height:1.4}
+/* No-profiles / disconnected */
+.info-msg{font-size:12px;color:var(--ink2);margin-bottom:10px;line-height:1.4}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div>
+    <div class="hd-title">reMarkable Sender</div>
+    <div class="hd-sub" id="hd-sub"></div>
+  </div>
+  <button class="btn-icon" id="btn-open-settings" title="Settings">⚙</button>
+</div>
+
+<!-- View: no profiles -->
+<div class="bd active" data-view="no-profiles" id="v-no-profiles">
+  <div class="info-msg">No profiles configured. Add a server in Settings to get started.</div>
+  <button class="btn" id="btn-go-settings-np">Open Settings</button>
+</div>
+
+<!-- View: disconnected -->
+<div class="bd" data-view="disconnected" id="v-disconnected">
+  <div class="info-msg">Profile not connected. Reconnect in Settings.</div>
+  <button class="btn" id="btn-go-settings-dc">Open Settings</button>
+</div>
+
+<!-- View: ready -->
+<div class="bd" data-view="ready" id="v-ready">
+  <!-- Profile bar -->
+  <div class="pbar" id="profile-bar">
+    <span class="dot ok" id="pbar-dot"></span>
+    <span id="pbar-name"></span>
+    <span id="pbar-chevron">▾</span>
+    <div class="dropdown" id="profile-dropdown"></div>
+  </div>
+  <!-- Mode toggle -->
+  <div class="mode-row">
+    <button class="mode-btn" data-mode="epub" id="mode-epub">ePub</button>
+    <button class="mode-btn" data-mode="pdf"  id="mode-pdf">PDF (Ctrl+P)</button>
+  </div>
+  <!-- Page title -->
+  <div class="page-title" id="page-title">—</div>
+  <button class="btn" id="btn-send">Send to reMarkable</button>
+  <button class="btn btn-ghost" id="btn-settings">Settings</button>
+</div>
+
+<!-- View: sending -->
+<div class="bd" data-view="sending" id="v-sending">
+  <div class="status-wrap">
+    <div class="spinner"></div>
+    <span id="send-stage-label">Preparing…</span>
+  </div>
+</div>
+
+<!-- View: success -->
+<div class="bd" data-view="success" id="v-success">
+  <div class="status-wrap">
+    <span class="ic">✓</span>
+    <span>Sent to your reMarkable.</span>
+  </div>
+</div>
+
+<!-- View: error -->
+<div class="bd" data-view="error" id="v-error">
+  <div class="err-msg" id="err-msg"></div>
+  <button class="btn" id="btn-retry">Try again</button>
+  <button class="btn btn-ghost" id="btn-err-settings">Settings</button>
+</div>
+
+<div class="ft">
+  <div class="ft-url" id="ft-url"></div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
