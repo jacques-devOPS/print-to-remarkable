@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Print to reMarkable",
-  "version": "2.1.0",
-  "description": "Send web pages to your reMarkable tablet — works with rmfakecloud or the official cloud.",
+  "name": "Print to E-Paper",
+  "version": "2.2.0",
+  "description": "Send web pages to your e-paper tablet — works with rmfakecloud or the official cloud. Compatible with reMarkable tablets.",
   "permissions": [
     "storage",
     "activeTab",
@@ -16,7 +16,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Send to reMarkable"
+    "default_title": "Send to e-paper tablet"
   },
   "options_page": "options.html",
   "web_accessible_resources": [

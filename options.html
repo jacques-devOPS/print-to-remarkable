@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>reMarkable Cloud Sender — Settings</title>
+<title>Print to E-Paper — Settings</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -77,8 +77,8 @@ select:focus{border-color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
-  <h1>reMarkable Cloud Sender</h1>
-  <div class="tagline">v2.1.0 — settings</div>
+  <h1>Print to E-Paper</h1>
+  <div class="tagline">v2.2.0 — settings</div>
 
   <!-- Profiles -->
   <div class="sec">Profiles</div>
@@ -108,7 +108,7 @@ select:focus{border-color:var(--accent)}
       <label for="inp-type">Server type</label>
       <select id="inp-type">
         <option value="rmfakecloud">rmfakecloud (self-hosted)</option>
-        <option value="official">Official reMarkable cloud</option>
+        <option value="official">Official cloud</option>
       </select>
     </div>
     <div class="field">
@@ -162,7 +162,7 @@ select:focus{border-color:var(--accent)}
   <div class="sec">PDF printing</div>
   <div class="info-box">
     The extension registers a virtual printer called <strong>rmCloudPrint</strong>.<br>
-    Select it in the Ctrl+P dialog to upload directly to your reMarkable.<br>
+    Select it in the Ctrl+P dialog to upload directly to your e-paper tablet.<br>
     The print dialog always appears — this is a Chrome limitation.
   </div>
   <button class="btn btn-ghost" id="btn-test-print">Open test print dialog ↗</button>

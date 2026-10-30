@@ -31,7 +31,7 @@ function renderProfiles() {
     info.className = 'profile-info';
     info.innerHTML = `
       <div class="profile-name">${escHtml(p.name)}</div>
-      <div class="profile-url">${p.serverType === 'official' ? 'Official reMarkable cloud' : escHtml(p.serverUrl)}</div>
+      <div class="profile-url">${p.serverType === 'official' ? 'Official cloud' : escHtml(p.serverUrl)}</div>
       <div class="profile-status ${p.connected ? 'connected' : 'disconnected'}">
         ${p.connected ? '● Connected' : '○ Not connected'}
       </div>`;
@@ -132,7 +132,7 @@ document.getElementById('inp-type').addEventListener('change', (e) => {
   const official = e.target.value === 'official';
   const urlInput = document.getElementById('inp-url');
   urlInput.disabled = official;
-  urlInput.placeholder = official ? 'Official reMarkable cloud (fixed endpoints)' : 'https://rm.example.com';
+  urlInput.placeholder = official ? 'Official cloud (fixed endpoints)' : 'https://rm.example.com';
   if (official) urlInput.value = '';
   document.getElementById('server-test').textContent = '';
 });

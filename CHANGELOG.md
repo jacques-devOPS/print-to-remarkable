@@ -3,9 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 Reconstructed from the build sessions. All code written from scratch; no code from the official "Read on reMarkable" extension.
 
-## [Unreleased]
-### Known issues
-- Name uses the "reMarkable" trademark; rename required before any public or Chrome Web Store release.
+## [2.2.0] - 2026-10-30
+### Changed
+- Renamed to "Print to E-Paper" for Chrome Web Store submission — removes the "reMarkable" trademark from the extension name and all user-visible UI strings (popup, settings, printer, buttons).
+- Printer vendor/internal IDs moved off the `com.remarkable` namespace to `com.epaper`.
+- Placeholder server URL in settings is now the neutral `https://rm.example.com`.
+- Endpoint URLs (`webapp.cloud.remarkable.com`, `my.remarkable.com`) are unchanged — they are functional, not branding.
 
 ## [2.1.0] - 2026-10-30
 ### Added

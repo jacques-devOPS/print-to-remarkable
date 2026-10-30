@@ -182,7 +182,7 @@ async function getPrefs() {
 
 // ── SERVER TYPES ──────────────────────────────────────────────────────────────
 // rmfakecloud: everything lives on one host (your server).
-// official:   reMarkable cloud — auth host VERIFIED live; connect page and storage host
+// official:   official cloud — auth host VERIFIED live; connect page and storage host
 //             are best-effort defaults, overridable per profile (authUrl/storageUrl/connectUrl).
 const OFFICIAL_CLOUD = {
   tokenUrl:   'https://webapp.cloud.remarkable.com',             // VERIFIED live: 401 on bad bearer
@@ -420,9 +420,9 @@ async function sendPage(tabId, postStatus) {
 if (chrome.printerProvider) {
   chrome.printerProvider.onGetPrintersRequested.addListener(cb => {
     cb([{
-      id:          'com.remarkable.rmcloudprint',
+      id:          'com.epaper.cloudprint',
       name:        'rmCloudPrint',
-      description: 'Upload to reMarkable via rmfakecloud',
+      description: 'Upload to e-paper tablet via cloud',
     }]);
   });
 
@@ -436,11 +436,11 @@ if (chrome.printerProvider) {
         media_size: {
           option: [{
             name:               'CUSTOM',
-            custom_display_name: 'reMarkable Device',
+            custom_display_name: 'E-Paper Device',
             width_microns:       210000,
             height_microns:      297000,
             is_default:          true,
-            vendor_id:           'com.remarkable',
+            vendor_id:           'com.epaper',
           }],
         },
         page_orientation: {
