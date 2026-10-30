@@ -31,7 +31,7 @@ function renderProfiles() {
     info.className = 'profile-info';
     info.innerHTML = `
       <div class="profile-name">${escHtml(p.name)}</div>
-      <div class="profile-url">${escHtml(p.serverUrl)}</div>
+      <div class="profile-url">${p.serverType === 'official' ? 'Official reMarkable cloud' : escHtml(p.serverUrl)}</div>
       <div class="profile-status ${p.connected ? 'connected' : 'disconnected'}">
         ${p.connected ? '● Connected' : '○ Not connected'}
       </div>`;
@@ -121,6 +121,19 @@ document.getElementById('btn-add-cancel').addEventListener('click', () => {
   document.getElementById('add-form').classList.remove('open');
   document.getElementById('inp-name').value = '';
   document.getElementById('inp-url').value  = '';
+  document.getElementById('inp-url').disabled = false;
+  document.getElementById('inp-url').placeholder = 'https://rm.djakku.net';
+  document.getElementById('inp-type').value = 'rmfakecloud';
+  document.getElementById('server-test').textContent = '';
+});
+
+// Server type switch: official profiles use fixed endpoints, no URL needed
+document.getElementById('inp-type').addEventListener('change', (e) => {
+  const official = e.target.value === 'official';
+  const urlInput = document.getElementById('inp-url');
+  urlInput.disabled = official;
+  urlInput.placeholder = official ? 'Official reMarkable cloud (fixed endpoints)' : 'https://rm.djakku.net';
+  if (official) urlInput.value = '';
   document.getElementById('server-test').textContent = '';
 });
 
@@ -131,7 +144,7 @@ document.getElementById('inp-url').addEventListener('blur', async () => {
   const testEl = document.getElementById('server-test');
   testEl.textContent = 'Testing…';
   testEl.className = 'server-test';
-  const res = await chrome.runtime.sendMessage({ type: 'TEST_SERVER', serverUrl: url });
+  const res = await chrome.runtime.sendMessage({ type: 'TEST_SERVER', serverUrl: url, serverType: document.getElementById('inp-type').value });
   if (res.ok) {
     testEl.textContent = 'Server reachable ✓';
     testEl.className = 'server-test ok';
@@ -144,8 +157,10 @@ document.getElementById('inp-url').addEventListener('blur', async () => {
 document.getElementById('btn-add-save').addEventListener('click', async () => {
   const name = document.getElementById('inp-name').value.trim();
   const url  = document.getElementById('inp-url').value.trim();
-  if (!name || !url) { alert('Name and URL are required.'); return; }
-  await chrome.runtime.sendMessage({ type: 'ADD_PROFILE', name, serverUrl: url });
+  const serverType = document.getElementById('inp-type').value;
+  if (!name) { alert('Name is required.'); return; }
+  if (serverType !== 'official' && !url) { alert('Server URL is required.'); return; }
+  await chrome.runtime.sendMessage({ type: 'ADD_PROFILE', name, serverUrl: url, serverType });
   document.getElementById('add-form').classList.remove('open');
   document.getElementById('inp-name').value = '';
   document.getElementById('inp-url').value  = '';

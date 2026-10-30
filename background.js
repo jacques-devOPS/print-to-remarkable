@@ -180,9 +180,32 @@ async function getPrefs() {
   return r;
 }
 
+// ── SERVER TYPES ──────────────────────────────────────────────────────────────
+// rmfakecloud: everything lives on one host (your server).
+// official:   fixed reMarkable cloud endpoints — auth and upload on different hosts.
+const OFFICIAL_CLOUD = {
+  tokenUrl:   'https://webapp.cloud.remarkable.com',
+  storageUrl: 'https://document-storage.cloud.remarkable.com',
+  connectUrl: 'https://my.remarkable.com/connect/device',
+};
+
+function tokenBase(p) {
+  return (p.serverType === 'official' ? OFFICIAL_CLOUD.tokenUrl : p.serverUrl).replace(/\/$/, '');
+}
+
+function storageBase(p) {
+  return (p.serverType === 'official' ? OFFICIAL_CLOUD.storageUrl : p.serverUrl).replace(/\/$/, '');
+}
+
+function connectPageUrl(p) {
+  return p.serverType === 'official'
+    ? OFFICIAL_CLOUD.connectUrl
+    : p.serverUrl.replace(/\/$/, '') + '/connect';
+}
+
 // ── API CLIENT ────────────────────────────────────────────────────────────────
 async function apiRequest(profile, path, options = {}) {
-  const url = profile.serverUrl.replace(/\/$/, '') + path;
+  const url = tokenBase(profile) + path;
   const res = await fetch(url, {
     ...options,
     headers: {
@@ -209,30 +232,39 @@ async function uploadFile(profile, blob, filename) {
   // btoa with Unicode-safe encoding
   const meta = btoa(unescape(encodeURIComponent(JSON.stringify({ file_name: filename }))));
 
-  let res = await apiRequest(profile, '/doc/v2/files', {
-    method: 'POST',
-    headers: {
-      'rM-Source': 'RoR-Browser',
-      'rM-Meta':   meta,
-      'Content-Type': blob.type,
-    },
-    body: blob,
-  });
-
-  if (res.status === 401) {
-    const newToken = await refreshUserToken(profile);
-    const fresh = { ...profile, userToken: newToken };
-    const meta2 = btoa(unescape(encodeURIComponent(JSON.stringify({ file_name: filename }))));
-    res = await fetch(fresh.serverUrl.replace(/\/$/, '') + '/doc/v2/files', {
+  const attempt = (userToken) => {
+    if (profile.serverType === 'official') {
+      // Official cloud: PUT to document storage with a fresh document ID.
+      const docId = crypto.randomUUID();
+      const ext = (filename.split('.').pop() || '').toLowerCase();
+      return fetch(`${storageBase(profile)}/storage/document/v2/files/${docId}?ext=${ext}&withSync=true`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${userToken}`,
+          'rM-Source':     'RoR-Web',
+          'rM-Meta':       meta,
+          'Content-Type':  blob.type,
+        },
+        body: blob,
+      });
+    }
+    // rmfakecloud: POST to the single host.
+    return apiRequest(profile, '/doc/v2/files', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${newToken}`,
         'rM-Source': 'RoR-Browser',
-        'rM-Meta':   meta2,
+        'rM-Meta':   meta,
         'Content-Type': blob.type,
       },
       body: blob,
     });
+  };
+
+  let res = await attempt(profile.userToken);
+
+  if (res.status === 401) {
+    const newToken = await refreshUserToken(profile);
+    res = await attempt(newToken);
   }
 
   if (!res.ok) throw new Error(`Upload failed: ${res.status} ${res.statusText}`);
@@ -451,6 +483,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           id:         p.id,
           name:       p.name,
           serverUrl:  p.serverUrl,
+          serverType: p.serverType || 'rmfakecloud',
           connected:  !!(p.deviceToken && p.userToken),
         }));
         return { ok: true, profiles: safeProfiles, activeProfileId, prefs };
@@ -471,10 +504,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       case 'ADD_PROFILE': {
         const profiles = await getProfiles();
+        const serverType = msg.serverType === 'official' ? 'official' : 'rmfakecloud';
         const newProfile = {
           id:          crypto.randomUUID(),
           name:        msg.name,
-          serverUrl:   msg.serverUrl,
+          serverType,
+          serverUrl:   serverType === 'official' && !msg.serverUrl ? OFFICIAL_CLOUD.tokenUrl : msg.serverUrl,
           deviceToken: null,
           userToken:   null,
         };
@@ -489,8 +524,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const profiles = await getProfiles();
         const p = profiles.find(x => x.id === msg.profileId);
         if (!p) return { ok: false, error: 'Profile not found.' };
-        const connectUrl = p.serverUrl.replace(/\/$/, '') + '/connect';
-        await chrome.tabs.create({ url: connectUrl });
+        await chrome.tabs.create({ url: connectPageUrl(p) });
         return { ok: true };
       }
 
@@ -501,7 +535,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!p) return { ok: false, error: 'Profile not found.' };
 
         const deviceId = crypto.randomUUID();
-        const deviceRes = await fetch(p.serverUrl.replace(/\/$/, '') + '/token/json/2/device/new', {
+        const deviceRes = await fetch(tokenBase(p) + '/token/json/2/device/new', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -513,7 +547,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!deviceRes.ok) return { ok: false, error: 'Invalid code — try generating a new one.' };
         const deviceToken = (await deviceRes.text()).trim();
 
-        const userRes = await fetch(p.serverUrl.replace(/\/$/, '') + '/token/json/2/user/new', {
+        const userRes = await fetch(tokenBase(p) + '/token/json/2/user/new', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${deviceToken}` },
         });
@@ -529,7 +563,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const p = profiles.find(x => x.id === msg.profileId);
         if (p?.deviceToken) {
           // Best-effort deregister
-          fetch(p.serverUrl.replace(/\/$/, '') + '/token/json/2/device/delete', {
+          fetch(tokenBase(p) + '/token/json/2/device/delete', {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${p.deviceToken}` },
           }).catch(() => {});
@@ -551,7 +585,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       case 'TEST_SERVER': {
         try {
-          const url = msg.serverUrl.replace(/\/$/, '') + '/token/json/2/user/new';
+          const url = tokenBase({ serverType: msg.serverType, serverUrl: msg.serverUrl }) + '/token/json/2/user/new';
           const res = await fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer test' } });
           // 401 = server is alive and speaking the right protocol
           return { ok: res.status === 401, status: res.status };

@@ -5,8 +5,15 @@ Reconstructed from the build sessions. All code written from scratch; no code fr
 
 ## [Unreleased]
 ### Known issues
-- Official reMarkable cloud not working: auth and upload use different hosts than `my.remarkable.com`. Only rmfakecloud is confirmed.
 - Name uses the "reMarkable" trademark; rename required before any public or Chrome Web Store release.
+
+## [2.1.0] - 2026-10-30
+### Added
+- Profiles now have a server type: `rmfakecloud` (self-hosted, unchanged default) or `official` (reMarkable cloud).
+- Official-cloud profiles use the fixed reMarkable endpoints: pairing via `https://my.remarkable.com/connect/device`, auth on `https://webapp.cloud.remarkable.com`, uploads on `https://document-storage.cloud.remarkable.com` — no server URL needed.
+- Uploads to the official cloud use the sync API route (`PUT /storage/document/v2/files/{docId}?ext=…&withSync=true`) instead of rmfakecloud's `POST /doc/v2/files`.
+- Settings add form: server type dropdown; URL field hidden for official profiles; profile cards show the type.
+- Existing profiles keep working: no `serverType` is treated as `rmfakecloud`.
 
 ## [2.0.5] - 2026-10-06
 ### Changed

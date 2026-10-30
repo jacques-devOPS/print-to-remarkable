@@ -44,6 +44,8 @@ input[type=text]{
   background:var(--paper);color:var(--ink);outline:none;
 }
 input[type=text]:focus{border-color:var(--accent)}
+select{width:100%;padding:7px 9px;font-size:13px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);outline:none}
+select:focus{border-color:var(--accent)}
 .server-test{font-size:11px;margin-top:4px;min-height:16px}
 .server-test.ok{color:var(--ok)}
 .server-test.fail{color:var(--err)}
@@ -76,7 +78,7 @@ input[type=text]:focus{border-color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>reMarkable Cloud Sender</h1>
-  <div class="tagline">v2.0.3 — settings</div>
+  <div class="tagline">v2.1.0 — settings</div>
 
   <!-- Profiles -->
   <div class="sec">Profiles</div>
@@ -101,6 +103,13 @@ input[type=text]:focus{border-color:var(--accent)}
     <div class="field">
       <label for="inp-name">Profile name</label>
       <input type="text" id="inp-name" placeholder="Home lab">
+    </div>
+    <div class="field">
+      <label for="inp-type">Server type</label>
+      <select id="inp-type">
+        <option value="rmfakecloud">rmfakecloud (self-hosted)</option>
+        <option value="official">Official reMarkable cloud</option>
+      </select>
     </div>
     <div class="field">
       <label for="inp-url">Server URL</label>
