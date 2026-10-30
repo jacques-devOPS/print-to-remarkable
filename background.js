@@ -187,7 +187,7 @@ async function getPrefs() {
 const OFFICIAL_CLOUD = {
   tokenUrl:   'https://webapp.cloud.remarkable.com',             // VERIFIED live: 401 on bad bearer
   storageUrl: 'https://document-storage.cloud.remarkable.com',   // UNVERIFIED — override per profile
-  connectUrl: 'https://my.remarkable.com',                       // UNVERIFIED — override per profile
+  connectUrl: 'https://my.remarkable.com/device/remarkable/connect',  // VERIFIED by user — pairing code page
 };
 
 function tokenBase(p) {

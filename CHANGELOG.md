@@ -10,7 +10,7 @@ Reconstructed from the build sessions. All code written from scratch; no code fr
 ## [2.1.0] - 2026-10-30
 ### Added
 - Profiles now have a server type: `rmfakecloud` (self-hosted, unchanged default) or `official` (reMarkable cloud).
-- Official-cloud profiles use the reMarkable endpoints: auth on `https://webapp.cloud.remarkable.com` (verified live), connect page and storage host are defaults that can be overridden per profile (`authUrl`/`storageUrl`/`connectUrl` fields) — they could not be verified from the build box.
+- Official-cloud profiles use the reMarkable endpoints: pairing via `https://my.remarkable.com/device/remarkable/connect`, auth on `https://webapp.cloud.remarkable.com` (both verified); the storage host is a default that can be overridden per profile (`authUrl`/`storageUrl`/`connectUrl` fields).
 - Uploads to the official cloud use the sync API route (`PUT /storage/document/v2/files/{docId}?ext=…&withSync=true`) instead of rmfakecloud's `POST /doc/v2/files`.
 - Settings add form: server type dropdown; URL field hidden for official profiles; profile cards show the type.
 - Existing profiles keep working: no `serverType` is treated as `rmfakecloud`.
