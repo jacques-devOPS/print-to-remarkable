@@ -182,25 +182,27 @@ async function getPrefs() {
 
 // ── SERVER TYPES ──────────────────────────────────────────────────────────────
 // rmfakecloud: everything lives on one host (your server).
-// official:   fixed reMarkable cloud endpoints — auth and upload on different hosts.
+// official:   reMarkable cloud — auth host VERIFIED live; connect page and storage host
+//             are best-effort defaults, overridable per profile (authUrl/storageUrl/connectUrl).
 const OFFICIAL_CLOUD = {
-  tokenUrl:   'https://webapp.cloud.remarkable.com',
-  storageUrl: 'https://document-storage.cloud.remarkable.com',
-  connectUrl: 'https://my.remarkable.com/connect/device',
+  tokenUrl:   'https://webapp.cloud.remarkable.com',             // VERIFIED live: 401 on bad bearer
+  storageUrl: 'https://document-storage.cloud.remarkable.com',   // UNVERIFIED — override per profile
+  connectUrl: 'https://my.remarkable.com',                       // UNVERIFIED — override per profile
 };
 
 function tokenBase(p) {
-  return (p.serverType === 'official' ? OFFICIAL_CLOUD.tokenUrl : p.serverUrl).replace(/\/$/, '');
+  if (p.serverType !== 'official') return (p.serverUrl || '').replace(/\/$/, '');
+  return (p.authUrl || OFFICIAL_CLOUD.tokenUrl).replace(/\/$/, '');
 }
 
 function storageBase(p) {
-  return (p.serverType === 'official' ? OFFICIAL_CLOUD.storageUrl : p.serverUrl).replace(/\/$/, '');
+  if (p.serverType !== 'official') return (p.serverUrl || '').replace(/\/$/, '');
+  return (p.storageUrl || OFFICIAL_CLOUD.storageUrl).replace(/\/$/, '');
 }
 
 function connectPageUrl(p) {
-  return p.serverType === 'official'
-    ? OFFICIAL_CLOUD.connectUrl
-    : p.serverUrl.replace(/\/$/, '') + '/connect';
+  if (p.serverType !== 'official') return (p.serverUrl || '').replace(/\/$/, '') + '/connect';
+  return (p.connectUrl || OFFICIAL_CLOUD.connectUrl).replace(/\/$/, '');
 }
 
 // ── API CLIENT ────────────────────────────────────────────────────────────────
@@ -510,6 +512,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           name:        msg.name,
           serverType,
           serverUrl:   serverType === 'official' && !msg.serverUrl ? OFFICIAL_CLOUD.tokenUrl : msg.serverUrl,
+          authUrl:     msg.authUrl    || null,   // official only
+          storageUrl:  msg.storageUrl || null,   // official only
+          connectUrl:  msg.connectUrl || null,   // official only
           deviceToken: null,
           userToken:   null,
         };
@@ -585,7 +590,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       case 'TEST_SERVER': {
         try {
-          const url = tokenBase({ serverType: msg.serverType, serverUrl: msg.serverUrl }) + '/token/json/2/user/new';
+          const url = tokenBase({ serverType: msg.serverType, serverUrl: msg.serverUrl, authUrl: msg.authUrl }) + '/token/json/2/user/new';
           const res = await fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer test' } });
           // 401 = server is alive and speaking the right protocol
           return { ok: res.status === 401, status: res.status };
