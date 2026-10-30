@@ -122,7 +122,7 @@ document.getElementById('btn-add-cancel').addEventListener('click', () => {
   document.getElementById('inp-name').value = '';
   document.getElementById('inp-url').value  = '';
   document.getElementById('inp-url').disabled = false;
-  document.getElementById('inp-url').placeholder = 'https://rm.djakku.net';
+  document.getElementById('inp-url').placeholder = 'https://rm.example.com';
   document.getElementById('inp-type').value = 'rmfakecloud';
   document.getElementById('server-test').textContent = '';
 });
@@ -132,7 +132,7 @@ document.getElementById('inp-type').addEventListener('change', (e) => {
   const official = e.target.value === 'official';
   const urlInput = document.getElementById('inp-url');
   urlInput.disabled = official;
-  urlInput.placeholder = official ? 'Official reMarkable cloud (fixed endpoints)' : 'https://rm.djakku.net';
+  urlInput.placeholder = official ? 'Official reMarkable cloud (fixed endpoints)' : 'https://rm.example.com';
   if (official) urlInput.value = '';
   document.getElementById('server-test').textContent = '';
 });
