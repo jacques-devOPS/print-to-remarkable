@@ -7,6 +7,7 @@ Reconstructed from the build sessions. All code written from scratch; no code fr
 ### Added
 - Print dialog now offers Layout (portrait / landscape). The virtual printer declared portrait as its only orientation, so Chrome hid the selector. Portrait stays the default.
 - README, including a note that the project is AI-assisted.
+- Popup footer shows whether the server is reachable (checked each time the popup opens, 5 s timeout). Replaces the server URL, which was already shown under the title. Built for rmfakecloud; on official-cloud profiles only the login host is checked.
 
 ## [2.2.0] - 2026-10-30
 ### Changed

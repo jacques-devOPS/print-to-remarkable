@@ -602,6 +602,26 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         }
       }
 
+      case 'PING_SERVER': {
+        const p = (await chrome.storage.local.get('profiles')).profiles?.find(x => x.id === msg.profileId);
+        if (!p) return { ok: false, error: 'No profile' };
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 5000);
+        const t0 = Date.now();
+        try {
+          const res = await fetch(tokenBase(p) + '/token/json/2/user/new',
+            { method: 'POST', headers: { 'Authorization': 'Bearer test' }, signal: ctl.signal, cache: 'no-store' });
+          // 401 = server alive and speaking the protocol
+          return res.status === 401
+            ? { ok: true, ms: Date.now() - t0 }
+            : { ok: false, error: `unexpected reply ${res.status}` };
+        } catch (e) {
+          return { ok: false, error: e.name === 'AbortError' ? 'no answer in 5 s' : 'cannot reach server' };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       case 'SAVE_PREFS': {
         await chrome.storage.sync.set(msg.prefs);
         return { ok: true };
