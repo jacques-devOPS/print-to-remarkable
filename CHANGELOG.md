@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 Reconstructed from the build sessions. All code written from scratch; no code from the official "Read on reMarkable" extension.
 
+## [2.2.1] - 2026-11-28
+### Added
+- Print dialog now offers Layout (portrait / landscape). The virtual printer declared portrait as its only orientation, so Chrome hid the selector. Portrait stays the default.
+- README, including a note that the project is AI-assisted.
+
 ## [2.2.0] - 2026-10-30
 ### Changed
 - Renamed to "Print to E-Paper" for Chrome Web Store submission — removes the "reMarkable" trademark from the extension name and all user-visible UI strings (popup, settings, printer, buttons).

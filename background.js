@@ -444,7 +444,10 @@ if (chrome.printerProvider) {
           }],
         },
         page_orientation: {
-          option: [{ type: 'PORTRAIT', is_default: true }],
+          option: [
+            { type: 'PORTRAIT', is_default: true },
+            { type: 'LANDSCAPE' },
+          ],
         },
         margins: {
           option: [{ type: 'STANDARD', is_default: true }],

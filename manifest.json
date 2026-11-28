@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Print to E-Paper",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Send web pages to your e-paper tablet — works with rmfakecloud or the official cloud. Compatible with reMarkable tablets.",
   "permissions": [
     "storage",
