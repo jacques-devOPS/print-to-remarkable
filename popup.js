@@ -21,6 +21,16 @@ function openSettings() {
   window.close();
 }
 
+async function pingServer(profileId) {
+  const ft = document.getElementById('ft-url');
+  ft.textContent = 'Checking server…';
+  const r = await chrome.runtime.sendMessage({ type: 'PING_SERVER', profileId });
+  ft.innerHTML = '';
+  const dot = document.createElement('span');
+  dot.className = `dot ${r?.ok ? 'ok' : 'off'}`;
+  ft.append(dot, r?.ok ? ` Server reachable · ${r.ms} ms` : ` Server unreachable · ${r?.error || 'unknown'}`);
+}
+
 async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   activeTabId = tab?.id;
@@ -38,7 +48,7 @@ async function init() {
   // Header subtitle
   try {
     document.getElementById('hd-sub').textContent = new URL(active.serverUrl).hostname;
-    document.getElementById('ft-url').textContent  = active.serverUrl;
+    pingServer(active.id);
   } catch (_) {}
 
   if (!active.connected) { show('v-disconnected'); return; }
